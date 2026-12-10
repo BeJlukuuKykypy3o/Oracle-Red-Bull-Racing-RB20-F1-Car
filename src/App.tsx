@@ -494,7 +494,7 @@ export default function App() {
                 id="flask-tilt-wrap"
               >
                 <img
-                  src="/assets/aistudio/42206_Prod_en-gb_8b6dff37.png"
+                  src={`${import.meta.env.BASE_URL}assets/aistudio/42206_Prod_en-gb_8b6dff37.png`}
                   alt="Конструктор F1 Oracle Red Bull Racing RB20 — модель болида в трёхчетвертном ракурсе"
                   className="flask-hero-img"
                   id="hero-flask-img"
