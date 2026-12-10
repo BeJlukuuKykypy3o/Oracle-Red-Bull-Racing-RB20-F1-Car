@@ -29,7 +29,7 @@ const SIZE_OPTIONS: { size: SizeLabel; price: number; scale: number }[] = [
   { size: '1.2 L', price: 54, scale: 1.06 },
 ];
 
-const FEATURE_VIDEO_SRC = `${import.meta.env.BASE_URL}assets/videos/new-clip.mp4`;
+const FEATURE_VIDEO_SRC = `${import.meta.env.BASE_URL}assets/videos/rb20-motion.mp4`;
 
 export default function App() {
   // Always open in dark mode by default
