@@ -815,7 +815,7 @@ export default function App() {
             <div className="bento-grid" ref={bentoGridRef}>
               <article className="bento-tile bento-tall reveal-tile">
                 <img
-                  src=`${import.meta.env.BASE_URL}assets/aistudio/42206-2025-PDP-PS-Hero-Tall-Small_4a87549b.jpg`
+                  src="/assets/aistudio/42206-2025-PDP-PS-Hero-Tall-Small_4a87549b.jpg"
                   alt="Конструктор F1 Oracle Red Bull Racing RB20 — вид сверху на заднее антикрыло и подвеску"
                   className="bento-img"
                 />
