@@ -73,11 +73,34 @@ export default function App() {
   useEffect(() => {
     const video = featureVideoRef.current;
     if (!video || !hasFeatureVideo) return;
-    if (bannerPlaying) {
-      video.play().catch(() => {});
-    } else {
+
+    if (!bannerPlaying) {
       video.pause();
+      return;
     }
+
+    video.muted = true;
+    const tryPlay = () => {
+      video.play().catch(() => {});
+    };
+
+    tryPlay();
+
+    const onFirstInteract = () => {
+      if (bannerPlaying && video.paused) {
+        tryPlay();
+      }
+      window.removeEventListener('pointerdown', onFirstInteract);
+      window.removeEventListener('scroll', onFirstInteract);
+    };
+
+    window.addEventListener('pointerdown', onFirstInteract, { passive: true });
+    window.addEventListener('scroll', onFirstInteract, { passive: true });
+
+    return () => {
+      window.removeEventListener('pointerdown', onFirstInteract);
+      window.removeEventListener('scroll', onFirstInteract);
+    };
   }, [bannerPlaying, hasFeatureVideo]);
 
   useEffect(() => {
@@ -584,17 +607,17 @@ export default function App() {
                             aria-hidden="true"
                           >
                             <img
-                              src="/assets/aistudio/42206-2025-PDP-ImageTransition-Back_44ba81da.jpg"
+                              src={`${import.meta.env.BASE_URL}assets/aistudio/42206-2025-PDP-ImageTransition-Back_44ba81da.jpg`}
                               alt=""
                               className="animation-player-frame animation-player-frame-1"
                             />
                             <img
-                              src="/assets/aistudio/42206-2025-PDP-ImageTransition-Front_ffa4f417.jpg"
+                              src={`${import.meta.env.BASE_URL}assets/aistudio/42206-2025-PDP-ImageTransition-Front_ffa4f417.jpg`}
                               alt=""
                               className="animation-player-frame animation-player-frame-2"
                             />
                             <img
-                              src="/assets/images/rb20-4.jpg"
+                              src={`${import.meta.env.BASE_URL}assets/images/rb20-4.jpg`}
                               alt=""
                               className="animation-player-frame animation-player-frame-3"
                             />
@@ -667,7 +690,7 @@ export default function App() {
             >
               <div className="comparison-layer comparison-hot">
                 <img
-                  src="/assets/aistudio/42206-2025-PDP-ImageTransition-Back_44ba81da.jpg"
+                  src={`${import.meta.env.BASE_URL}assets/aistudio/42206-2025-PDP-ImageTransition-Back_44ba81da.jpg`}
                   alt="F1 Oracle Red Bull Racing race car in motion on track"
                   className="comparison-img"
                 />
@@ -684,7 +707,7 @@ export default function App() {
                 }}
               >
                 <img
-                  src="/assets/aistudio/42206-2025-PDP-ImageTransition-Front_ffa4f417.jpg"
+                  src={`${import.meta.env.BASE_URL}assets/aistudio/42206-2025-PDP-ImageTransition-Front_ffa4f417.jpg`}
                   alt="Конструктор F1 Oracle Red Bull Racing RB20 в профиль"
                   className="comparison-img"
                 />
@@ -815,7 +838,7 @@ export default function App() {
             <div className="bento-grid" ref={bentoGridRef}>
               <article className="bento-tile bento-tall reveal-tile">
                 <img
-                  src="/assets/aistudio/42206-2025-PDP-PS-Hero-Tall-Small_4a87549b.jpg"
+                  src={`${import.meta.env.BASE_URL}assets/aistudio/42206-2025-PDP-PS-Hero-Tall-Small_4a87549b.jpg`}
                   alt="Конструктор F1 Oracle Red Bull Racing RB20 — вид сверху на заднее антикрыло и подвеску"
                   className="bento-img"
                 />
@@ -830,7 +853,7 @@ export default function App() {
 
               <article className="bento-tile bento-top reveal-tile">
                 <img
-                  src="/assets/aistudio/42206-2025-PDP-Content-Block-Standard-Tires_c7768350.jpg"
+                  src={`${import.meta.env.BASE_URL}assets/aistudio/42206-2025-PDP-Content-Block-Standard-Tires_c7768350.jpg`}
                   alt="Шина Pirelli болида F1 Oracle Red Bull Racing RB20"
                   className="bento-img"
                 />
@@ -865,303 +888,4 @@ export default function App() {
         <section id="order" className="order-section">
           <div className="container order-grid">
             <div className="order-preview" id="order-preview">
-              <div className="order-plinth" aria-hidden="true" />
-              <img
-                src="/assets/aistudio/blt1b484b457da4588c-42206_boxprod_v39_en-us__2__16c23af7.png"
-                alt="Конструктор F1 Oracle Red Bull Racing RB20 с коробкой"
-                className="order-flask-img"
-                id="order-flask-img"
-                data-finish={finish}
-                width={1800}
-                height={1800}
-                style={{ transform: `scale(${activeScale})` }}
-              />
-            </div>
-
-            <div className="order-panel">
-              <div className="order-meta-row">
-                <span className="order-badge">Technic · Сборная модель</span>
-                <span className="order-rating" aria-label="Рейтинг 5 из 5, 68 отзывов">
-                  <span className="order-stars" aria-hidden="true">★★★★★</span>
-                  5.0 · 68 отзывов
-                </span>
-              </div>
-
-              <h2 className="section-title order-product-title">
-                Конструктор F1 Oracle Red Bull Racing RB20
-              </h2>
-              <p className="order-product-sub">
-                Код Kaspi 141135405 · В наличии
-              </p>
-
-              <div className="order-price-row">
-                <p className="order-price" id="order-price">
-                  18 262 ₸
-                </p>
-                <span className="order-kaspi-note">
-                  Kaspi Магазин · Доставка и рассрочка
-                </span>
-              </div>
-
-              <div className="order-highlights">
-                <div className="order-highlight-item">
-                  <span className="order-highlight-val">1 639</span>
-                  <span className="order-highlight-lbl">деталей</span>
-                </div>
-                <div className="order-highlight-item">
-                  <span className="order-highlight-val">63 см</span>
-                  <span className="order-highlight-lbl">длина модели</span>
-                </div>
-                <div className="order-highlight-item">
-                  <span className="order-highlight-val">V6 + КПП</span>
-                  <span className="order-highlight-lbl">рабочий привод</span>
-                </div>
-              </div>
-
-              <div
-                className="segmented-control order-tabs"
-                role="tablist"
-                aria-label="Информация о модели"
-              >
-                <button
-                  type="button"
-                  role="tab"
-                  className={`seg-btn${orderTab === 'specs' ? ' is-active' : ''}`}
-                  aria-selected={orderTab === 'specs'}
-                  onClick={() => setOrderTab('specs')}
-                >
-                  Характеристики
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  className={`seg-btn${orderTab === 'about' ? ' is-active' : ''}`}
-                  aria-selected={orderTab === 'about'}
-                  onClick={() => setOrderTab('about')}
-                >
-                  О модели
-                </button>
-              </div>
-
-              {orderTab === 'specs' ? (
-                <div className="spec-list order-spec-list">
-                  <div className="spec-row">
-                    <span className="spec-key">Количество деталей</span>
-                    <span className="spec-val">1 639 шт</span>
-                  </div>
-                  <div className="spec-row">
-                    <span className="spec-key">Габариты модели</span>
-                    <span className="spec-val">63 × 24 × 14 см</span>
-                  </div>
-                  <div className="spec-row">
-                    <span className="spec-key">Двигатель и трансмиссия</span>
-                    <span className="spec-val">V6 с поршнями, 2-ст. КПП, дифференциал</span>
-                  </div>
-                  <div className="spec-row">
-                    <span className="spec-key">Подвеска и руль</span>
-                    <span className="spec-val">Передняя / задняя, регулируемый спойлер</span>
-                  </div>
-                  <div className="spec-row">
-                    <span className="spec-key">Материал и возраст</span>
-                    <span className="spec-val">ABS-пластик · от 14–18 лет</span>
-                  </div>
-                  <div className="spec-row">
-                    <span className="spec-key">Размер упаковки</span>
-                    <span className="spec-val">420 × 320 × 90 мм</span>
-                  </div>
-                </div>
-              ) : (
-                <div className="order-about">
-                  <p>
-                    Коллекционный набор Technic для сборки болида F1 Oracle
-                    Red Bull Racing RB20. Модель воспроизводит ключевые
-                    инженерные узлы гоночного автомобиля: переднюю и заднюю
-                    подвеску, рулевое управление, широкие слики и регулируемый
-                    задний спойлер.
-                  </p>
-                  <p>
-                    Под съёмным кожухом расположен детализированный двигатель V6
-                    с движущимися поршнями, соединённый с двухступенчатой
-                    коробкой передач и дифференциалом. В собранном виде болид
-                    достигает 63 см в длину и станет выразительным экспонатом
-                    для дома, офиса или коллекции фаната Формулы-1.
-                  </p>
-                </div>
-              )}
-
-              <a
-                href="https://l.kaspi.kz/shop/DanMYSwJoVT3VHY?sessionId=45d756ea-bfcc-4c4d-8204-d8f51f312c121796815985"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-primary btn-full magnetic-btn"
-                id="add-to-bag-btn"
-              >
-                <span className="btn-label" id="add-to-bag-label">
-                  Купить на Kaspi.kz — 18 262 ₸
-                </span>
-                <svg
-                  width="17"
-                  height="17"
-                  viewBox="0 0 256 256"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <line
-                    x1="64"
-                    y1="192"
-                    x2="192"
-                    y2="64"
-                    stroke="currentColor"
-                    strokeWidth="22"
-                    strokeLinecap="round"
-                  />
-                  <polyline
-                    points="88 64 192 64 192 168"
-                    stroke="currentColor"
-                    strokeWidth="22"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </a>
-            </div>
-          </div>
-        </section>
-      </main>
-
-      <footer className="site-footer">
-        <div className="container footer-inner">
-          <span className="footer-brand">Gypsy Shop</span>
-          <span className="footer-tag">Инженерная точность болида RB20</span>
-          <span className="footer-copy">© 2026 Gypsy Shop</span>
-        </div>
-      </footer>
-
-      {/* Slide-Over Order Bag Drawer */}
-      <div
-        className="drawer-backdrop"
-        id="drawer-backdrop"
-        hidden={!drawerOpen}
-        onClick={() => setDrawerOpen(false)}
-      />
-      <aside
-        className="bag-drawer"
-        id="bag-drawer"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="drawer-title"
-        hidden={!drawerOpen}
-      >
-        <div className="drawer-header">
-          <h2 id="drawer-title" className="drawer-title">
-            Bag
-          </h2>
-          <button
-            type="button"
-            className="icon-btn"
-            id="drawer-close"
-            aria-label="Close bag"
-            onClick={() => setDrawerOpen(false)}
-          >
-            <svg
-              width="19"
-              height="19"
-              viewBox="0 0 256 256"
-              fill="none"
-              aria-hidden="true"
-            >
-              <line
-                x1="200"
-                y1="56"
-                x2="56"
-                y2="200"
-                stroke="currentColor"
-                strokeWidth="20"
-                strokeLinecap="round"
-              />
-              <line
-                x1="200"
-                y1="200"
-                x2="56"
-                y2="56"
-                stroke="currentColor"
-                strokeWidth="20"
-                strokeLinecap="round"
-              />
-            </svg>
-          </button>
-        </div>
-
-        <div className="drawer-body" id="drawer-body">
-          <div className="drawer-empty" id="drawer-empty" hidden={bag.length > 0}>
-            <p>Your bag is empty.</p>
-            <a
-              href="#order"
-              className="btn btn-primary btn-sm"
-              id="drawer-empty-cta"
-              onClick={() => setDrawerOpen(false)}
-            >
-              Select Flask
-            </a>
-          </div>
-
-          <div className="drawer-items" id="drawer-items" hidden={bag.length === 0}>
-            {bag.map((item, idx) => (
-              <div key={`${item.finish}-${item.size}`} className="bag-item">
-                <img
-                  src="/assets/images/rb20-1.jpeg"
-                  alt="F1 Oracle Red Bull Racing"
-                  className="bag-item-thumb"
-                  data-finish={item.finish}
-                />
-                <div className="bag-item-info">
-                  <div className="bag-item-name">Material Flask</div>
-                  <div className="bag-item-meta">
-                    {FINISH_META[item.finish].name} - {item.size} (${item.price})
-                  </div>
-                  <div className="bag-qty-row">
-                    <button
-                      type="button"
-                      className="qty-btn"
-                      aria-label="Decrease quantity"
-                      onClick={() => updateBagQty(idx, -1)}
-                    >
-                      -
-                    </button>
-                    <span className="bag-qty">{item.qty}</span>
-                    <button
-                      type="button"
-                      className="qty-btn"
-                      aria-label="Increase quantity"
-                      onClick={() => updateBagQty(idx, 1)}
-                    >
-                      +
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="drawer-footer" id="drawer-footer" hidden={bag.length === 0}>
-          <div className="drawer-total-row">
-            <span>Total</span>
-            <span className="drawer-total" id="drawer-total">
-              ${totalPrice}
-            </span>
-          </div>
-          <button
-            type="button"
-            className="btn btn-primary btn-full"
-            id="checkout-btn"
-            disabled={checkedOut}
-            onClick={handleCheckout}
-          >
-            {checkedOut ? 'Order Confirmed' : 'Checkout'}
-          </button>
-        </div>
-      </aside>
-    </>
-  );
-}
+              <div className="order-plinth" aria-hidden="
