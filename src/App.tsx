@@ -555,7 +555,7 @@ export default function App() {
                     <div className="motion-banner-media-wrapper">
                       <picture className="motion-banner-bg-picture">
                         <img
-                          src="/assets/aistudio/42206-2025-PDP-ImageTransition-Back_44ba81da.jpg"
+                          src={`${import.meta.env.BASE_URL}assets/aistudio/42206-2025-PDP-ImageTransition-Back_44ba81da.jpg`}
                           alt="Болид F1 Oracle Red Bull Racing на трассе"
                           className="motion-banner-bg-img"
                         />
@@ -567,7 +567,7 @@ export default function App() {
                           data-test="video"
                           className="animation-player-video"
                           src={FEATURE_VIDEO_SRC}
-                          poster="/assets/aistudio/42206-2025-PDP-ImageTransition-Back_44ba81da.jpg"
+                          poster={`${import.meta.env.BASE_URL}assets/aistudio/42206-2025-PDP-ImageTransition-Back_44ba81da.jpg`}
                           loop
                           playsInline
                           autoPlay={bannerPlaying}
