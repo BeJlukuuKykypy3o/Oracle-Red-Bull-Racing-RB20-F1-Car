@@ -30,55 +30,10 @@ const SIZE_OPTIONS: { size: SizeLabel; price: number; scale: number }[] = [
 ];
 
 const FEATURE_VIDEO_SRC = '/assets/videos/rb20-motion.mp4';
-const VIDEO_DB_NAME = 'rb20-media-db';
-const VIDEO_STORE_NAME = 'videos';
-const VIDEO_KEY = 'feature-mp4';
-
-function openVideoDb(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
-    const req = indexedDB.open(VIDEO_DB_NAME, 1);
-    req.onupgradeneeded = () => {
-      if (!req.result.objectStoreNames.contains(VIDEO_STORE_NAME)) {
-        req.result.createObjectStore(VIDEO_STORE_NAME);
-      }
-    };
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
-  });
-}
-
-async function loadSavedFeatureVideo(): Promise<Blob | null> {
-  try {
-    const db = await openVideoDb();
-    return await new Promise((resolve) => {
-      const tx = db.transaction(VIDEO_STORE_NAME, 'readonly');
-      const req = tx.objectStore(VIDEO_STORE_NAME).get(VIDEO_KEY);
-      req.onsuccess = () =>
-        resolve(req.result instanceof Blob ? req.result : null);
-      req.onerror = () => resolve(null);
-    });
-  } catch {
-    return null;
-  }
-}
-
-async function saveFeatureVideo(file: Blob): Promise<void> {
-  try {
-    const db = await openVideoDb();
-    await new Promise<void>((resolve) => {
-      const tx = db.transaction(VIDEO_STORE_NAME, 'readwrite');
-      tx.objectStore(VIDEO_STORE_NAME).put(file, VIDEO_KEY);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => resolve();
-    });
-  } catch {
-    // Ignore storage quota/privacy mode errors
-  }
-}
 
 export default function App() {
-  // Always open in light mode regardless of browser dark-mode preference
-  const [theme, setTheme] = useState<'dark' | 'light'>('light');
+  // Always open in dark mode by default
+  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   const [finish, setFinish] = useState<FinishId>('sage');
   const [size, setSize] = useState<SizeLabel>('950 ml');
   const [price, setPrice] = useState<number>(48);
@@ -93,10 +48,7 @@ export default function App() {
       ? !window.matchMedia('(prefers-reduced-motion: reduce)').matches
       : true
   );
-  const [featureVideoSrc, setFeatureVideoSrc] = useState<string>(
-    FEATURE_VIDEO_SRC
-  );
-  const [hasFeatureVideo, setHasFeatureVideo] = useState<boolean>(false);
+  const [hasFeatureVideo, setHasFeatureVideo] = useState<boolean>(true);
 
   const heroCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const specsCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -106,7 +58,6 @@ export default function App() {
   const bentoGridRef = useRef<HTMLDivElement | null>(null);
   const compWrapRef = useRef<HTMLDivElement | null>(null);
   const featureVideoRef = useRef<HTMLVideoElement | null>(null);
-  const objectUrlRef = useRef<string | null>(null);
   const isDraggingRef = useRef<boolean>(false);
   const checkoutTimerRef = useRef<number | null>(null);
   const selectedConfigRef = useRef<{
@@ -120,28 +71,6 @@ export default function App() {
   }, [theme]);
 
   useEffect(() => {
-    let active = true;
-    loadSavedFeatureVideo().then((blob) => {
-      if (!active || !blob) return;
-      if (objectUrlRef.current) {
-        URL.revokeObjectURL(objectUrlRef.current);
-      }
-      const savedUrl = URL.createObjectURL(blob);
-      objectUrlRef.current = savedUrl;
-      setFeatureVideoSrc(savedUrl);
-      setHasFeatureVideo(true);
-    });
-
-    return () => {
-      active = false;
-      if (objectUrlRef.current) {
-        URL.revokeObjectURL(objectUrlRef.current);
-        objectUrlRef.current = null;
-      }
-    };
-  }, []);
-
-  useEffect(() => {
     const video = featureVideoRef.current;
     if (!video || !hasFeatureVideo) return;
     if (bannerPlaying) {
@@ -149,7 +78,7 @@ export default function App() {
     } else {
       video.pause();
     }
-  }, [bannerPlaying, hasFeatureVideo, featureVideoSrc]);
+  }, [bannerPlaying, hasFeatureVideo]);
 
   useEffect(() => {
     const prefersReduced = window.matchMedia(
@@ -400,10 +329,10 @@ export default function App() {
 
           <nav className="header-nav" aria-label="Primary">
             <a href="#product-features" className="nav-link">
-              Showcase
+              Обзор
             </a>
             <a href="#craft" className="nav-link">
-              Specs
+              Характеристики
             </a>
             <button
               type="button"
@@ -637,7 +566,7 @@ export default function App() {
                           ref={featureVideoRef}
                           data-test="video"
                           className="animation-player-video"
-                          src={featureVideoSrc}
+                          src={FEATURE_VIDEO_SRC}
                           poster="/assets/aistudio/42206-2025-PDP-ImageTransition-Back_44ba81da.jpg"
                           loop
                           playsInline
@@ -680,53 +609,6 @@ export default function App() {
                         />
 
                         <div className="animation-player-controls">
-                          <label
-                            className="animation-player-toggle"
-                            title="Выбрать .mp4 видео"
-                            aria-label="Загрузить MP4 видео"
-                          >
-                            <input
-                              type="file"
-                              accept="video/mp4"
-                              hidden
-                              onChange={(e) => {
-                                const file = e.target.files?.[0];
-                                if (!file) return;
-                                if (objectUrlRef.current) {
-                                  URL.revokeObjectURL(objectUrlRef.current);
-                                }
-                                const nextUrl = URL.createObjectURL(file);
-                                objectUrlRef.current = nextUrl;
-                                setHasFeatureVideo(true);
-                                setBannerPlaying(true);
-                                setFeatureVideoSrc(nextUrl);
-                                void saveFeatureVideo(file);
-                              }}
-                            />
-                            <svg
-                              width="16"
-                              height="16"
-                              viewBox="0 0 256 256"
-                              fill="none"
-                              aria-hidden="true"
-                            >
-                              <rect
-                                x="24"
-                                y="56"
-                                width="144"
-                                height="144"
-                                rx="16"
-                                stroke="currentColor"
-                                strokeWidth="20"
-                              />
-                              <polygon
-                                points="168 112 232 76 232 180 168 144 168 112"
-                                stroke="currentColor"
-                                strokeWidth="20"
-                                strokeLinejoin="round"
-                              />
-                            </svg>
-                          </label>
                           <button
                             type="button"
                             className="animation-player-toggle"
@@ -927,28 +809,29 @@ export default function App() {
         <section id="craft" className="bento-section">
           <div className="container">
             <div className="section-header-stack">
-              <h2 className="section-title">Engineered to endure.</h2>
+              <h2 className="section-title">Продуманная до мелочей конструкция</h2>
             </div>
 
             <div className="bento-grid" ref={bentoGridRef}>
               <article className="bento-tile bento-tall reveal-tile">
                 <img
-                  src="/assets/images/rb20-4.jpg"
-                  alt="Close-up of F1 Oracle Red Bull Racing rear suspension and engine assembly"
+                  src="/assets/aistudio/42206-2025-PDP-PS-Hero-Tall-Small_4a87549b.jpg"
+                  alt="Конструктор F1 Oracle Red Bull Racing RB20 — вид сверху на заднее антикрыло и подвеску"
                   className="bento-img"
                 />
                 <div className="bento-footer">
-                  <h3 className="bento-title">Leakproof Chug Lid</h3>
+                  <h3 className="bento-title">Вперёд, вперёд, вперёд!</h3>
                   <p className="bento-sub">
-                    Dual-threaded seal with integrated carry loop
+                    Пристегнитесь — вас ждёт захватывающий процесс сборки
+                    реалистичной модели в масштабе 1:8.
                   </p>
                 </div>
               </article>
 
               <article className="bento-tile bento-top reveal-tile">
                 <img
-                  src="/assets/images/rb20-2.jpeg"
-                  alt="Top-down view of F1 Oracle Red Bull Racing front wing and livery"
+                  src="/assets/aistudio/42206-2025-PDP-Content-Block-Standard-Tires_c7768350.jpg"
+                  alt="Шина Pirelli болида F1 Oracle Red Bull Racing RB20"
                   className="bento-img"
                 />
                 <div className="bento-footer">
@@ -984,13 +867,13 @@ export default function App() {
             <div className="order-preview" id="order-preview">
               <div className="order-plinth" aria-hidden="true" />
               <img
-                src="/assets/images/rb20-1.jpeg"
-                alt="F1 Oracle Red Bull Racing constructor kit with box"
+                src="/assets/aistudio/blt1b484b457da4588c-42206_boxprod_v39_en-us__2__16c23af7.png"
+                alt="Конструктор F1 Oracle Red Bull Racing RB20 с коробкой"
                 className="order-flask-img"
                 id="order-flask-img"
                 data-finish={finish}
-                width={1194}
-                height={1080}
+                width={1800}
+                height={1800}
                 style={{ transform: `scale(${activeScale})` }}
               />
             </div>
@@ -1008,7 +891,7 @@ export default function App() {
                 Конструктор F1 Oracle Red Bull Racing RB20
               </h2>
               <p className="order-product-sub">
-                Арт. 15653110_089261582 · Код Kaspi 141135405 · В наличии
+                Код Kaspi 141135405 · В наличии
               </p>
 
               <div className="order-price-row">
@@ -1064,7 +947,7 @@ export default function App() {
                 <div className="spec-list order-spec-list">
                   <div className="spec-row">
                     <span className="spec-key">Количество деталей</span>
-                    <span className="spec-val">1 639 шт · 1 мини-фигурка</span>
+                    <span className="spec-val">1 639 шт</span>
                   </div>
                   <div className="spec-row">
                     <span className="spec-key">Габариты модели</span>
@@ -1148,9 +1031,9 @@ export default function App() {
 
       <footer className="site-footer">
         <div className="container footer-inner">
-          <span className="footer-brand">Material</span>
-          <span className="footer-tag">Built for altitude.</span>
-          <span className="footer-copy">© 2026 Material</span>
+          <span className="footer-brand">Gypsy Shop</span>
+          <span className="footer-tag">Инженерная точность болида RB20</span>
+          <span className="footer-copy">© 2026 Gypsy Shop</span>
         </div>
       </footer>
 

@@ -1132,7 +1132,7 @@ a {
 .bento-grid {
   display: grid;
   grid-template-columns: repeat(12, 1fr);
-  grid-template-rows: repeat(2, minmax(260px, 320px));
+  grid-template-rows: repeat(2, minmax(260px, 1fr));
   gap: 20px;
 }
 
@@ -1150,13 +1150,14 @@ a {
 .bento-tall {
   grid-column: span 7;
   grid-row: span 2;
-  background: #ffffff;
+  aspect-ratio: 1 / 1;
+  background: #08090b;
 }
 
 .bento-top {
   grid-column: span 5;
   grid-row: span 1;
-  background: #ffffff;
+  background: #051322;
 }
 
 .bento-bottom {
@@ -1174,6 +1175,13 @@ a {
   object-position: center;
   padding: 20px 20px 92px;
   transition: transform 600ms var(--ease-out);
+}
+
+.bento-tall .bento-img,
+.bento-top .bento-img {
+  object-fit: cover;
+  object-position: center;
+  padding: 0;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -1243,8 +1251,8 @@ a {
   position: relative;
   aspect-ratio: 4 / 5;
   border-radius: var(--radius-card);
-  background: #ffffff;
-  border: 1px solid var(--border);
+  background: transparent;
+  border: none;
   display: flex;
   align-items: center;
   justify-content: center;
